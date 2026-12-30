@@ -1,0 +1,16 @@
+{
+  "name": "csv-workbench-vn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private Vietnamese CSV workbench built on PapaParse",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "start": "node scripts/serve.cjs",
+    "test": "node --test tests/core.test.cjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

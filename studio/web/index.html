@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Mở, khám phá, lọc, sắp xếp và làm sạch CSV ngay trên trình duyệt. Xuất CSV hoặc JSON, giữ nguyên dữ liệu gốc và tiếng Việt."
+    />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>CSV Workbench — Dữ liệu rõ ràng, quyết định dễ hơn</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#data-table">Đến bảng dữ liệu</a>
+    <aside class="sidebar">
+      <a class="brand" href="./"
+        ><span class="brand-mark">▤</span
+        ><span
+          >csv<span class="brand-dot">.</span><small>WORKBENCH</small></span
+        ></a
+      >
+      <div class="sidebar-section">KHÔNG GIAN LÀM VIỆC</div>
+      <button class="nav-item active" id="nav-data">
+        <span>▦</span> Bảng dữ liệu
+        <span class="nav-count" id="nav-count">1</span></button
+      ><button class="nav-item" id="open-sample">
+        <span>◇</span> Dữ liệu mẫu</button
+      ><button class="nav-item" id="open-guide">
+        <span>ⓘ</span> Hướng dẫn sử dụng
+      </button>
+      <div class="sidebar-card">
+        <span class="small-label">GỌN GÀNG HƠN MỘT CHÚT</span>
+        <p>Dữ liệu tốt bắt đầu từ một bảng tính dễ hiểu.</p>
+        <div class="card-grid" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+          ><i></i><i></i>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <span class="green-dot"></span> Chỉ xử lý trên thiết bị<br /><a
+          href="https://github.com/shirmtry/csv-workbench-vn"
+          target="_blank"
+          rel="noopener"
+          >Mã nguồn · PapaParse · MIT ↗</a
+        >
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs">
+          Không gian cá nhân <span>/</span> <strong>Bảng dữ liệu</strong>
+        </div>
+        <span class="privacy-badge"
+          ><span class="green-dot"></span> Không tải dữ liệu lên máy chủ</span
+        >
+      </header>
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">MỘT GÓC NHÌN RÕ RÀNG HƠN</div>
+          <h1>Dữ liệu, bớt phức tạp.</h1>
+          <p>Khám phá, sắp xếp và làm sạch CSV. Mọi thứ ở ngay trên máy bạn.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="button" id="open-paste">▣ &nbsp; Dán dữ liệu</button
+          ><button class="button primary" id="open-file">
+            ＋ &nbsp; Mở file CSV
+          </button>
+        </div>
+      </section>
+      <div class="alert" id="error" role="alert" hidden></div>
+      <section class="summary-grid" aria-label="Tổng quan dữ liệu">
+        <div class="summary-card">
+          <span>TỔNG SỐ DÒNG</span><strong id="row-count">0</strong
+          ><small>Không gồm hàng tiêu đề</small><i>↗</i>
+        </div>
+        <div class="summary-card">
+          <span>SỐ CỘT DỮ LIỆU</span><strong id="column-count">0</strong
+          ><small>Cấu trúc của bảng</small><i>▥</i>
+        </div>
+        <div class="summary-card">
+          <span>Ô CÒN TRỐNG</span><strong id="empty-count">0</strong
+          ><small id="empty-percent">0% tổng số ô</small><i>◌</i>
+        </div>
+        <div class="summary-card">
+          <span>DÒNG TRÙNG LẶP</span><strong id="duplicate-count">0</strong
+          ><small>Có thể loại bằng làm sạch</small><i>⧉</i>
+        </div>
+      </section>
+      <section class="workspace" id="drop-zone" aria-label="Khám phá dữ liệu">
+        <div class="file-bar">
+          <div class="file-identity">
+            <span class="file-icon">CSV</span>
+            <div>
+              <strong id="file-name">Chưa mở dữ liệu</strong
+              ><small id="file-detail"
+                >Kéo một file CSV vào đây để bắt đầu</small
+              >
+            </div>
+            <span class="demo-badge" id="demo-badge" hidden>MẪU</span>
+          </div>
+          <div class="file-actions">
+            <button class="text-button" id="restore-original" disabled>
+              ↶ Khôi phục gốc</button
+            ><button
+              class="text-button"
+              id="clear-data"
+              aria-label="Đóng dữ liệu"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="data-toolbar">
+          <div class="search-box">
+            <span aria-hidden="true">⌕</span
+            ><input
+              type="search"
+              id="search"
+              placeholder="Tìm trong dữ liệu…"
+              aria-label="Tìm trong dữ liệu"
+            /><kbd>/</kbd>
+          </div>
+          <select id="search-column" aria-label="Cột tìm kiếm">
+            <option value="-1">Tất cả các cột</option></select
+          ><span class="toolbar-spacer"></span
+          ><button class="button" id="open-clean">✦ &nbsp; Làm sạch</button
+          ><button class="button mobile-only" id="open-profile">
+            Phân tích</button
+          ><button class="button export" id="open-export">
+            ↓ &nbsp; Xuất dữ liệu
+          </button>
+        </div>
+        <div class="import-options">
+          <label
+            >Phân cách
+            <select id="delimiter" aria-label="Dấu phân cách nhập">
+              <option value="">Tự nhận diện</option>
+              <option value=",">Dấu phẩy ,</option>
+              <option value=";">Chấm phẩy ;</option>
+              <option value="tab">Tab ⇥</option>
+              <option value="|">Dấu gạch |</option>
+            </select></label
+          ><label
+            ><input type="checkbox" id="has-header" checked /> Hàng đầu là tiêu
+            đề</label
+          ><label
+            >Mã hóa
+            <select id="encoding" aria-label="Mã hóa tệp">
+              <option value="utf-8">UTF-8</option>
+              <option value="windows-1258">Windows-1258</option>
+              <option value="utf-16le">UTF-16 LE</option>
+            </select></label
+          ><span id="data-notice"></span>
+        </div>
+        <div class="data-grid">
+          <div class="table-panel">
+            <div class="table-scroll">
+              <table id="data-table" aria-label="Bảng dữ liệu CSV">
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+              </table>
+              <div class="empty-state" id="empty-state" hidden>
+                <span>▦</span>
+                <h2>Một bảng dữ liệu đang chờ bạn.</h2>
+                <p>
+                  Mở file hoặc dán CSV. Cũng có thể kéo thả tệp vào vùng này.
+                </p>
+                <button class="button" id="empty-sample">
+                  Khám phá với dữ liệu mẫu ↗
+                </button>
+              </div>
+            </div>
+            <div class="pagination">
+              <span id="result-count">0 dòng</span>
+              <div>
+                <label
+                  >Mỗi trang
+                  <select id="page-size" aria-label="Số dòng mỗi trang">
+                    <option>25</option>
+                    <option>50</option>
+                    <option>100</option>
+                  </select></label
+                ><button id="previous-page" aria-label="Trang trước">‹</button
+                ><span id="page-label">1 / 1</span
+                ><button id="next-page" aria-label="Trang sau">›</button>
+              </div>
+            </div>
+          </div>
+          <aside
+            class="profile-panel"
+            id="profile-panel"
+            aria-label="Phân tích cột"
+          >
+            <div class="profile-heading">
+              <span>GÓC NHÌN THEO CỘT</span
+              ><button
+                id="close-profile"
+                class="mobile-only"
+                aria-label="Đóng phân tích"
+              >
+                ×
+              </button>
+            </div>
+            <select id="profile-column" aria-label="Cột phân tích"></select>
+            <div class="type-pill" id="profile-type">Văn bản</div>
+            <dl class="profile-stats" id="profile-stats"></dl>
+            <h3>GIÁ TRỊ XUẤT HIỆN NHIỀU</h3>
+            <div id="frequencies"></div>
+            <div class="profile-tip">
+              <span>✧ DỮ LIỆU CỦA BẠN, NGUYÊN VẸN</span>
+              <p>
+                Mã đơn, số điện thoại và số 0 ở đầu luôn được giữ như văn bản.
+                Bạn quyết định cách sử dụng chúng.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <footer class="page-footer">
+        <span>PapaParse ở bên trong. Sự rõ ràng ở bên ngoài.</span
+        ><span>CSV / TSV / JSON &nbsp; · &nbsp; Tối đa 10 MB</span>
+      </footer>
+    </main>
+    <input
+      id="file-input"
+      type="file"
+      accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
+      hidden
+    />
+    <dialog id="paste-dialog">
+      <form method="dialog">
+        <header>
+          <h2>Dán dữ liệu CSV</h2>
+          <button class="dialog-close" aria-label="Đóng hộp dán dữ liệu">
+            ×
+          </button>
+        </header>
+      </form>
+      <p>Giữ nguyên dấu phân cách, dấu ngoặc kép và các dòng trong bảng.</p>
+      <label class="sr-only" for="paste-input">Nội dung CSV</label
+      ><textarea
+        id="paste-input"
+        placeholder="Tên,Số lượng,Thành phố&#10;Cà phê,12,Quy Nhơn"
+      ></textarea>
+      <div class="dialog-footer">
+        <span>Xử lý ngay trên trình duyệt</span
+        ><button class="button primary" id="load-paste">Mở bảng dữ liệu</button>
+      </div>
+    </dialog>
+    <dialog id="clean-dialog">
+      <form method="dialog">
+        <header>
+          <h2>Một chút gọn gàng.</h2>
+          <button class="dialog-close" aria-label="Đóng làm sạch">×</button>
+        </header>
+      </form>
+      <p>
+        Áp dụng trên toàn bộ bảng. Bạn có thể khôi phục bản gốc bất cứ lúc nào.
+      </p>
+      <label class="check-row"
+        ><input type="checkbox" id="clean-trim" checked /><span
+          ><strong>Cắt khoảng trắng ở hai đầu</strong
+          ><small
+            >Giữ nguyên khoảng trắng và xuống dòng bên trong ô.</small
+          ></span
+        ></label
+      ><label class="check-row"
+        ><input type="checkbox" id="clean-empty" checked /><span
+          ><strong>Bỏ dòng hoàn toàn trống</strong
+          ><small>Chỉ bỏ dòng khi mọi ô đều trống.</small></span
+        ></label
+      ><label class="check-row"
+        ><input type="checkbox" id="clean-duplicates" checked /><span
+          ><strong>Loại dòng trùng lặp</strong
+          ><small>Giữ lần xuất hiện đầu tiên của mỗi dòng.</small></span
+        ></label
+      >
+      <div class="dialog-footer">
+        <span>Tệp gốc không bị ghi đè</span
+        ><button class="button primary" id="apply-clean">
+          Áp dụng làm sạch
+        </button>
+      </div>
+    </dialog>
+    <dialog id="export-dialog">
+      <form method="dialog">
+        <header>
+          <h2>Mang dữ liệu đi tiếp.</h2>
+          <button class="dialog-close" aria-label="Đóng xuất dữ liệu">×</button>
+        </header>
+      </form>
+      <p id="export-description"></p>
+      <label class="field-label"
+        >Tên file<input
+          id="export-name"
+          value="du-lieu"
+          maxlength="120" /></label
+      ><label class="field-label"
+        >Định dạng<select id="export-format">
+          <option value="csv">CSV — Bảng dữ liệu</option>
+          <option value="json">JSON — Danh sách đối tượng</option>
+        </select></label
+      >
+      <div id="csv-options">
+        <label class="field-label"
+          >Dấu phân cách<select id="export-delimiter">
+            <option value=",">Dấu phẩy ,</option>
+            <option value=";">Chấm phẩy ;</option>
+            <option value="tab">Tab ⇥</option>
+            <option value="|">Dấu gạch |</option>
+          </select></label
+        ><label class="check-row compact"
+          ><input type="checkbox" id="export-bom" checked /> Thêm UTF-8 BOM để
+          Excel nhận tiếng Việt</label
+        ><label class="check-row compact"
+          ><input type="checkbox" id="export-safe" checked /> Bảo vệ ô có thể
+          được hiểu là công thức Excel</label
+        >
+        <p class="helper">
+          Tùy chọn bảo vệ thêm dấu nháy đơn trước ô bắt đầu bằng =, +, -, @ hoặc
+          ký tự điều khiển. Tắt nếu bạn cần giữ chính xác dạng số âm khi nhập
+          lại.
+        </p>
+      </div>
+      <div class="dialog-footer">
+        <span>Xuất mọi dòng sau lọc, không chỉ trang hiện tại.</span
+        ><button class="button primary" id="download-data">↓ Tải file</button>
+      </div>
+    </dialog>
+    <dialog id="guide-dialog">
+      <form method="dialog">
+        <header>
+          <h2>Từ CSV đến rõ ràng.</h2>
+          <button class="dialog-close" aria-label="Đóng hướng dẫn">×</button>
+        </header>
+      </form>
+      <ol class="guide-list">
+        <li>
+          <strong>Mở hoặc dán dữ liệu.</strong> Tự nhận diện dấu phẩy, chấm
+          phẩy, tab; đổi thiết lập nếu cần. Không tự đổi mã đơn hoặc số điện
+          thoại sang số.
+        </li>
+        <li>
+          <strong>Khám phá.</strong> Tìm kiếm có thể bỏ dấu tiếng Việt. Bấm tiêu
+          đề để sắp xếp. Phân tích cột tính trên mọi dòng sau bộ lọc.
+        </li>
+        <li>
+          <strong>Làm sạch.</strong> Cắt khoảng trắng, bỏ dòng rỗng và dòng
+          trùng. Khôi phục bản gốc nếu muốn thử lại.
+        </li>
+        <li>
+          <strong>Xuất dữ liệu.</strong> CSV hoặc JSON chứa mọi kết quả đã lọc
+          và sắp xếp. Không chỉ xuất trang đang xem.
+        </li>
+      </ol>
+      <p class="helper">
+        Giới hạn mỗi bảng: 10 MB, 25.000 dòng, 100 cột và 500.000 ô. Nội dung
+        chỉ giữ trong bộ nhớ của tab, không tự lưu sau khi đóng trang. Cột
+        trống/trùng tên được đặt tên duy nhất để xuất JSON không mất dữ liệu.
+        Dòng thiếu ô được điền chuỗi rỗng.
+      </p>
+      <p class="helper">
+        Dựa trên
+        <a href="https://github.com/mholt/PapaParse"
+          >PapaParse của Matthew Holt</a
+        >
+        · MIT.
+        <a href="https://github.com/shirmtry/csv-workbench-vn"
+          >Xem mã nguồn và toàn bộ thay đổi ↗</a
+        >
+      </p>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="vendor/papaparse.js"></script>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
